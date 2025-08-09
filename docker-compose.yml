@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: twenty-postgres
+    environment:
+      POSTGRES_DB: default
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: twenty-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: packages/twenty-server/Dockerfile
+    container_name: twenty-backend
+    environment:
+      NODE_ENV: development
+      PG_DATABASE_URL: postgres://postgres:postgres@postgres:5432/default
+      REDIS_URL: redis://redis:6379
+      APP_SECRET: your_app_secret_key_here
+      SIGN_IN_PREFILLED: true
+      FRONTEND_URL: http://localhost:3001
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./.local-storage:/app/.local-storage
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: packages/twenty-front/Dockerfile
+    container_name: twenty-frontend
+    environment:
+      REACT_APP_SERVER_BASE_URL: http://localhost:3000
+      VITE_BUILD_SOURCEMAP: false
+      VITE_DISABLE_ESLINT_CHECKER: true
+    ports:
+      - "3001:3001"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

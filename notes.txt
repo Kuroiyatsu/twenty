@@ -1,0 +1,3 @@
+Database Creds:
+u: postgres 
+p: postgres

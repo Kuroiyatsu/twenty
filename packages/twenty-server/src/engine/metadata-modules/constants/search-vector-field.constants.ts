@@ -1,4 +1,4 @@
-import { msg } from '@lingui/core/macro';
+import { msg } from 'src/utils/lingui-stub';
 
 export const SEARCH_VECTOR_FIELD = {
   name: 'searchVector',

@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 import { lingui } from '@lingui/vite-plugin';
 import { isNonEmptyString } from '@sniptt/guards';
-import react from '@vitejs/plugin-react-swc';
+import react from '@vitejs/plugin-react';
 import wyw from '@wyw-in-js/vite';
 import fs from 'fs';
 import path from 'path';
@@ -106,7 +106,9 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       react({
         jsxImportSource: '@emotion/react',
-        plugins: [['@lingui/swc-plugin', {}]],
+        babel: {
+          plugins: ['@lingui/babel-plugin-lingui-macro'],
+        },
       }),
       tsconfigPaths({
         projects: ['tsconfig.json'],

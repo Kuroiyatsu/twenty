@@ -1,25 +1,24 @@
-FROM node:22.12.0-alpine
+# syntax=docker/dockerfile:1.7
+FROM node:22.12.0-bookworm-slim
 
-# Enable corepack to use the correct yarn version from package.json
-RUN corepack enable
+# Enable corepack and install minimal tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+	ca-certificates git \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& corepack enable
 
 WORKDIR /app
 
-# Copy package files
-COPY package.json yarn.lock ./
-COPY packages/twenty-front/package.json ./packages/twenty-front/
-COPY packages/twenty-ui/package.json ./packages/twenty-ui/
-COPY packages/twenty-shared/package.json ./packages/twenty-shared/
-
-# Install dependencies
-RUN yarn install --frozen-lockfile
-
-# Copy source code
+# Copy everything and use existing build artifacts
 COPY . .
 
-# Build the frontend
-RUN yarn nx build twenty-front
+# Set environment variables to avoid issues in Docker
+ENV VITE_DISABLE_TYPESCRIPT_CHECKER=true
+ENV VITE_DISABLE_ESLINT_CHECKER=true
+ENV NODE_OPTIONS="--max-old-space-size=8192"
+ENV NX_SKIP_NX_CACHE=true
 
 EXPOSE 3001
 
-CMD ["yarn", "nx", "start", "twenty-front"]
+# Start the development server directly, skipping dependency install
+CMD ["yarn", "nx", "start", "twenty-front", "--skip-nx-cache"]

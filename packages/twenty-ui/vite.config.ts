@@ -1,5 +1,5 @@
 /// <reference types='vitest' />
-import react from '@vitejs/plugin-react-swc';
+import reactBabel from '@vitejs/plugin-react';
 import wyw from '@wyw-in-js/vite';
 import * as path from 'path';
 import { defineConfig } from 'vite';
@@ -38,6 +38,7 @@ const entryFileNames = (chunk: any, extension: 'cjs' | 'mjs') => {
 };
 
 export default defineConfig(({ command }) => {
+  const useBabel = process.env.USE_BABEL_FOR_UI === '1';
   const isBuildCommand = command === 'build';
 
   const tsConfigPath = isBuildCommand
@@ -55,6 +56,14 @@ export default defineConfig(({ command }) => {
     tsconfigPath: tsConfigPath,
   };
 
+  const reactPlugin = useBabel
+    ? reactBabel({
+        jsxImportSource: '@emotion/react',
+      })
+    : reactBabel({
+        jsxImportSource: '@emotion/react',
+      });
+
   return {
     css: {
       modules: {
@@ -68,10 +77,7 @@ export default defineConfig(({ command }) => {
     cacheDir: '../../node_modules/.vite/packages/twenty-ui',
     assetsInclude: ['src/**/*.svg'],
     plugins: [
-      react({
-        jsxImportSource: '@emotion/react',
-        plugins: [['@swc/plugin-emotion', {}]],
-      }),
+      reactPlugin,
       tsconfigPaths({
         projects: ['tsconfig.json'],
       }),

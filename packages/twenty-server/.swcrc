@@ -8,12 +8,14 @@
       "dynamicImport": true
     },
     "baseUrl": "./../../",
-    "experimental": {
-      "plugins": [
-        ["@lingui/swc-plugin", {
-          "stripNonEssentialFields": false
-        }]
-      ]
+    "transform": {
+      "react": {
+        "pragma": "React.createElement",
+        "pragmaFrag": "React.Fragment",
+        "throwIfNamespace": true,
+        "development": false,
+        "useBuiltins": false
+      }
     }
   },
   "minify": false
